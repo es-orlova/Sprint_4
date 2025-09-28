@@ -1,3 +1,4 @@
+import pytest
 from main import BooksCollector
 
 # класс TestBooksCollector объединяет набор тестов, которыми мы покрываем наше приложение BooksCollector
@@ -18,7 +19,96 @@ class TestBooksCollector:
 
         # проверяем, что добавилось именно две
         # словарь books_rating, который нам возвращает метод get_books_rating, имеет длину 2
-        assert len(collector.get_books_rating()) == 2
+        assert len(collector.get_books_genre()) == 2
 
     # напиши свои тесты ниже
     # чтобы тесты были независимыми в каждом из них создавай отдельный экземпляр класса BooksCollector()
+
+def test_add_new_book_add_one_book():
+        collector = BooksCollector()
+        book_name = 'Гордость и предубеждение'
+        collector.add_new_book(book_name)
+        assert book_name in collector.books_genre
+        assert collector.books_genre[book_name] == ''
+
+def test_add_new_book_cannot_add_book_twice():
+        collector = BooksCollector()
+        book_name = 'Гарри Поттер и философский камень'
+        collector.add_new_book(book_name)
+        collector.add_new_book(book_name)
+        assert len(collector.books_genre) == 1
+
+@pytest.mark.parametrize('name', ['', 'М' * 41])
+def test_add_new_book_invalid_length(name):
+        collector = BooksCollector()
+        collector.add_new_book(name)
+        assert name not in collector.get_books_genre()
+
+def test_set_book_genre_set_genre_for_book():
+        collector = BooksCollector()
+        book_name = 'Метро 2033'
+        genre_name = 'Фантастика'
+        collector.add_new_book(book_name)
+        collector.set_book_genre(book_name, genre_name)
+        assert collector.books_genre[book_name] == genre_name
+
+def test_get_book_genre_returns_correct_genre():
+        collector = BooksCollector()
+        book_name = 'Метро 2033'
+        genre_name = 'Фантастика'
+        collector.add_new_book(book_name)
+        collector.set_book_genre(book_name, genre_name)
+        assert collector.get_book_genre(book_name) == genre_name
+
+@pytest.mark.parametrize('genre, expected_books', [('Фантастика', ['Гарри Поттер', 'Метро 2033']), ('Ужасы', ['Звонок'])])
+def test_get_books_with_specific_genre_returns_correct_list(genre, expected_books):
+    collector = BooksCollector()
+    collector.add_new_book('Гарри Поттер')
+    collector.set_book_genre('Гарри Поттер', 'Фантастика')
+    collector.add_new_book('Метро 2033')
+    collector.set_book_genre('Метро 2033', 'Фантастика')
+    collector.add_new_book('Звонок')
+    collector.set_book_genre('Звонок', "Ужасы")
+    assert sorted(collector.get_books_with_specific_genre(genre)) == sorted(expected_books)
+
+def test_get_books_for_children():
+    collector = BooksCollector()
+    collector.add_new_book('Золушка')
+    collector.set_book_genre('Золушка', 'Мультфильмы')
+    collector.add_new_book('Звонок')
+    collector.set_book_genre('Звонок', 'Ужасы')
+    assert 'Звонок' not in collector.get_books_for_children()
+    assert 'Золушка' in collector.get_books_for_children()
+
+def test_add_book_in_favorites_add_book():
+    collector = BooksCollector()
+    book_name = 'Властелин колец'
+    collector.add_new_book(book_name)
+    collector.add_book_in_favorites(book_name)
+    assert book_name in collector.favorites
+
+def test_delete_book_from_favorites_deletes_book():
+    collector = BooksCollector()
+    book_name = 'Властелин колец'
+    collector.add_new_book(book_name)
+    collector.add_book_in_favorites(book_name)
+    collector.delete_book_from_favorites(book_name)
+    assert book_name not in collector.favorites
+
+def test_add_book_in_favorites_not_exist():
+    collector = BooksCollector()
+    non_existent_book = 'Книга, которой нет в коллекции'
+    assert non_existent_book not in collector.books_genre
+    collector.add_book_in_favorites(non_existent_book)
+    assert non_existent_book not in collector.favorites
+    assert len(collector.favorites) == 0
+
+def test_get_list_of_favorites_books_returns_correct_list():
+    collector = BooksCollector()
+    book1 = 'Властелин колец'
+    book2 = 'Метро 2033'
+    collector.add_new_book(book1)
+    collector.add_new_book(book2)
+    collector.add_book_in_favorites(book1)
+    collector.add_book_in_favorites(book2)
+    assert collector.get_list_of_favorites_books() == [book1, book2]
